@@ -78,3 +78,615 @@ Verilog provides operators to describe Boolean operations in digital circuits.
 - Logical operators check the overall condition and produce a single Boolean result.
 
 These operators help describe the behavior of digital circuits using Verilog.
+## 3. Combinational Circuit Design
+
+A combinational circuit produces outputs based on the present input values. It does not store previous data or require a clock signal for its logical operation.
+
+Common examples include adders, multiplexers, encoders, decoders and comparators.
+
+### 3.1 Full Adder
+
+A full adder performs binary addition using three single-bit inputs:
+
+- **A, B:** Two input bits.
+- **Cin:** Carry input from the previous stage.
+
+It generates two outputs: **Sum** and **Cout (Carry output)**.
+
+**Truth Table**
+
+| A | B | Cin | Sum | Cout |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 1 | 1 | 0 |
+| 0 | 1 | 0 | 1 | 0 |
+| 0 | 1 | 1 | 0 | 1 |
+| 1 | 0 | 0 | 1 | 0 |
+| 1 | 0 | 1 | 0 | 1 |
+| 1 | 1 | 0 | 0 | 1 |
+| 1 | 1 | 1 | 1 | 1 |
+
+**Boolean Expressions**
+
+```verilog
+Sum  = A ^ B ^ Cin;
+Cout = (A & B) | (B & Cin) | (A & Cin);
+```
+
+**Multi-bit Adder**
+
+Connecting multiple full adders creates a multi-bit ripple-carry adder. Each stage passes its carry output to the next stage. Four connected full adders form a 4-bit ripple-carry adder.
+
+### 3.2 Multiplexer (MUX)
+
+A multiplexer selects one input from multiple signals and forwards it to the output according to the select signal.
+
+For a 2:1 MUX:
+
+- **Inputs:** X1 and X2
+- **Select:** S
+- **Output:** F
+
+**Truth Table**
+
+| S | Output |
+|---|---|
+| 0 | X2 |
+| 1 | X1 |
+
+**Boolean Expression**
+
+```verilog
+F = (S & X1) | (~S & X2);
+```
+
+A 2:1 MUX can be built using two AND gates, one NOT gate and one OR gate.
+
+**TL-Verilog Implementation**
+
+```verilog
+$out = $sel ? $in1 : $in2;
+```
+
+The conditional operator selects `$in1` when `$sel` is 1 and `$in2` when `$sel` is 0.
+
+Larger multiplexers use combinations of smaller MUX circuits. Selection can also use one-hot signals or priority-based conditions.
+## 4. Makerchip IDE Setup
+
+Makerchip is a browser-based development environment used to write, compile, simulate and debug digital circuits using TL-Verilog. It does not require a separate software installation.
+
+### 4.1 Setup Procedure
+
+1. Open a web browser and visit [Makerchip](https://makerchip.com/).
+2. Select the **IDE** option to launch the development environment.
+3. Open the **Tutorials** section.
+4. Select the **Validity Tutorial**.
+5. Click **Load Pythagorean Example** to load a sample design.
+6. Explore the different sections of the IDE.
+
+### 4.2 Makerchip IDE Components
+
+- **Editor:** Used to write and modify TL-Verilog code.
+- **Nav-TLV:** Displays the code structure and pipeline stages.
+- **Diagram:** Shows the generated hardware circuit.
+- **Log:** Displays compilation messages and errors.
+- **Waveform:** Shows signal values across clock cycles.
+- **Viz:** Provides graphical visualization of circuit behavior when supported by the design.
+
+### 4.3 Basic Operations
+
+- Write or modify code in the Editor.
+- Compile the design to check for errors.
+- Observe the generated circuit in the Diagram pane.
+- Check signal transitions in the Waveform pane.
+- Use the Log pane to identify compilation issues.
+
+Makerchip provides an integrated environment for hardware design, simulation and verification.
+## 5. Building Combinational Circuits with TL-Verilog
+
+TL-Verilog allows digital hardware operations to be described using simple signal assignments. The following implementations demonstrate logic operations, vector arithmetic and input selection.
+
+### 5.1 Boolean Logic Using TL-Verilog
+
+Basic logic functions can be expressed directly using Boolean operators.
+
+**Code Examples**
+
+```verilog
+$out = !$in1;
+$out = $in1 && $in2;
+$out = $in1 || $in2;
+$out = $in1 ^ $in2;
+```
+
+These statements represent NOT, AND, OR and XOR operations respectively.
+<img width="1910" height="913" alt="logic gates" src="https://github.com/user-attachments/assets/2664c0d0-6fe1-4d0d-bd05-2ededab0d3e9" />
+
+
+### 5.2 Arithmetic on Vector Signals
+
+TL-Verilog supports operations on multi-bit signals. The following expression adds two 4-bit input values.
+
+```verilog
+$out[4:0] = $in1[3:0] + $in2[3:0];
+```
+
+The output uses 5 bits to accommodate the carry generated during addition.
+
+| Signal | Width | Purpose |
+|---|---:|---|
+| `$in1` | 4 bits | First input |
+| `$in2` | 4 bits | Second input |
+| `$out` | 5 bits | Addition result |
+
+The waveform in Makerchip helps verify the calculated output against the input values.
+<img width="1898" height="912" alt="vector" src="https://github.com/user-attachments/assets/2f4d0ed4-e15f-440b-b911-d6b5af85601c" />
+
+### 5.3 Data Selection Using a MUX
+
+A 2:1 multiplexer forwards one of two input values according to the select signal.
+
+**TL-Verilog Code**
+
+```verilog
+$out = $sel ? $in1 : $in2;
+```
+
+- Select value 1 forwards `$in1`.
+- Select value 0 forwards `$in2`.
+
+The conditional operator implements the selection without requiring separate gate-level statements.
+<img width="1903" height="915" alt="Screenshot 2026-11-29 142640" src="https://github.com/user-attachments/assets/622900b7-bd23-40d2-902d-26fb3aec03c2" />
+
+### 5.4 Arithmetic – Calculator Design
+
+A four-operation calculator is implemented in Makerchip using TL-Verilog. It accepts two input operands and uses an opcode to select the required arithmetic result.
+
+**Implementation Code**
+
+```verilog
+|calc
+    @1
+        $reset = *reset;
+
+        $val1[31:0] = $rand1[3:0];
+        $val2[31:0] = $rand2[3:0];
+        $op[1:0] = $rand3[1:0];
+
+        $sum[31:0]  = $val1 + $val2;
+        $diff[31:0] = $val1 - $val2;
+        $prod[31:0] = $val1 * $val2;
+
+        $qout[31:0] = ($val2 != 0) ?
+                      ($val1 / $val2) : 32'hDEAD_BEEF;
+
+        $out[31:0] = ($op == 2'b00) ? $sum :
+                     ($op == 2'b01) ? $diff :
+                     ($op == 2'b10) ? $prod :
+                                      $qout;
+
+*passed = *cyc_cnt > 40;
+*failed = 1'b0;
+```
+
+**Input and Output Description**
+
+| Signal | Width | Function |
+|---|---:|---|
+| `$rand1` | 4 bits | Generates first operand |
+| `$rand2` | 4 bits | Generates second operand |
+| `$rand3` | 2 bits | Generates operation code |
+| `$val1`, `$val2` | 32 bits | Store operand values |
+| `$op` | 2 bits | Controls operation selection |
+| `$sum` | 32 bits | Addition result |
+| `$diff` | 32 bits | Subtraction result |
+| `$prod` | 32 bits | Multiplication result |
+| `$qout` | 32 bits | Division result |
+| `$out` | 32 bits | Final selected result |
+
+**Operation Selection**
+
+| Opcode | Selected Result |
+|---|---|
+| `2'b00` | Addition |
+| `2'b01` | Subtraction |
+| `2'b10` | Multiplication |
+| `2'b11` | Division |
+
+The design calculates the arithmetic results and uses the opcode to forward one result to `$out`. A zero-divisor check assigns `32'hDEAD_BEEF` when the second operand is zero.
+<img width="1906" height="927" alt="combinational calculator" src="https://github.com/user-attachments/assets/8f8a2f29-6541-41ec-b4ec-ff9d087f28ba" />
+## 6. Sequential Logic Design
+
+Sequential circuits use stored values to determine their outputs. Unlike combinational circuits, they maintain information across clock cycles using storage elements.
+
+### 6.1 Clock and Reset Concepts
+
+A clock provides timing synchronization for sequential operations. Flip-flops capture and hold data at specific clock edges.
+
+A reset signal initializes the circuit and brings it to a defined starting condition. In TL-Verilog, reset behavior can be included directly in signal assignments.
+
+### 6.2 Fibonacci Sequence Generator
+
+The Fibonacci circuit demonstrates how previous pipeline values contribute to the next result.
+
+Each new value is the sum of the two preceding values.
+
+**TL-Verilog Implementation**
+
+```verilog
+$num[31:0] = $reset ? 1 : (>>1$num + >>2$num);
+```
+
+**Signal Description**
+
+| Expression | Purpose |
+|---|---|
+| `$num[31:0]` | 32-bit output signal |
+| `$reset` | Initializes the sequence |
+| `>>1$num` | Value from one cycle earlier |
+| `>>2$num` | Value from two cycles earlier |
+
+When reset is active, the output starts at 1. Otherwise, the circuit adds the values from the previous two cycles.
+
+**Makerchip Simulation – Fibonacci Sequence**
+<img width="1906" height="920" alt="fibonacci sequence" src="https://github.com/user-attachments/assets/446212f8-912a-4649-9a52-52db18a9208e" />
+
+
+The waveform displays the generated sequence, while the Diagram view shows the pipeline stages involved in the calculation.
+
+### 6.3 Counter Implementation
+
+A counter increases its value by one during each clock cycle. The reset condition initializes the counter to zero.
+
+**TL-Verilog Implementation**
+
+```verilog
+$num[31:0] = $reset ? 0 : (>>1$num + 1);
+```
+
+**Working Principle**
+
+1. Reset initializes `$num` to zero.
+2. The previous value is retrieved using `>>1$num`.
+3. One is added to the previous value.
+4. The updated count continues in the next cycle.
+
+**Makerchip Simulation – Counter**
+<img width="1908" height="927" alt="counter" src="https://github.com/user-attachments/assets/e906c612-e919-47dc-ad56-6e561f7395d9" />
+
+
+
+The waveform shows the count increasing from `0001`, `0002`, `0003` and continuing in hexadecimal representation.
+
+### 6.4 Sequential Calculator Implementation
+
+The sequential calculator introduces feedback by using the previous output as the first operand of the next calculation.
+
+**TL-Verilog Implementation**
+
+```verilog
+$reset = *reset;
+
+// Previous output becomes the first operand
+$val1[31:0] = >>1$out[31:0];
+
+// Second input
+$val2[31:0] = $rand2[3:0];
+
+// Operation selection
+$op[1:0] = $rand3[1:0];
+
+// Arithmetic operations
+$sum[31:0]  = $val1 + $val2;
+$diff[31:0] = $val1 - $val2;
+$prod[31:0] = $val1 * $val2;
+
+// Division with zero protection
+$qout[31:0] = ($val2 != 0) ?
+              ($val1 / $val2) : 32'hDEAD_BEEF;
+
+// Final result selection
+$out[31:0] = $reset ? 32'b0 :
+             ($op == 2'b00) ? $sum :
+             ($op == 2'b01) ? $diff :
+             ($op == 2'b10) ? $prod :
+                              $qout;
+```
+
+**Operation Selection**
+
+| Opcode | Operation |
+|---|---|
+| `2'b00` | Addition |
+| `2'b01` | Subtraction |
+| `2'b10` | Multiplication |
+| `2'b11` | Division |
+
+**Design Explanation**
+
+- `$val1` receives the previous cycle's output.
+- `$val2` receives a new 4-bit random input.
+- `$op` determines the arithmetic operation.
+- The selected result becomes the output for the next calculation.
+- Reset initializes the output to zero.
+- Division includes protection against a zero divisor.
+
+**Makerchip Simulation – Sequential Calculator**
+<img width="1907" height="926" alt="sequential calculator" src="https://github.com/user-attachments/assets/6c1879b4-dc96-4ac8-bdfb-24621a398edd" />
+
+
+
+The waveform displays the changing operands, opcode and arithmetic results. The Diagram view illustrates the feedback connection between the output and the next calculation.
+
+**Observation:** These experiments demonstrate clock-based updates, previous-cycle signal references, reset handling and feedback-based sequential datapath design.
+## 7. Pipelining in Digital Design
+
+Pipelining divides a large hardware operation into smaller processing steps. Each step performs a part of the calculation, and intermediate values move between stages through pipeline registers.
+
+This approach reduces the logic delay within an individual stage and supports faster operation.
+
+**Advantages of Pipelining**
+
+- Supports higher clock frequencies.
+- Increases data processing throughput.
+- Allows multiple operations to execute simultaneously.
+- Distributes complex computations across stages.
+
+### 7.1 Pythagoras Pipeline Implementation
+
+The Pythagoras pipeline demonstrates how a mathematical calculation is divided into multiple hardware stages.
+
+**Mathematical Expression**
+
+```text
+c = sqrt(a² + b²)
+```
+
+The complete operation uses three stages:
+
+| Stage | Processing Operation |
+|---|---|
+| Stage 1 | Square inputs `a` and `b` |
+| Stage 2 | Add both squared values |
+| Stage 3 | Find the square root of the sum |
+
+**Working Process**
+
+1. The first stage calculates the squares of both inputs.
+2. The second stage adds the intermediate values.
+3. The final stage calculates the square root and produces the result.
+
+Intermediate values pass between stages through pipeline registers.
+
+**Pipeline Design Views**
+
+- **RTL View:** Shows the hardware operations and register connections.
+- **Timing Abstract View:** Shows how signals move through different pipeline stages.
+
+TL-Verilog uses stage information to establish the required connections between pipeline operations.
+
+### 7.2 Pipeline Retiming
+
+Pipeline retiming changes the distribution of operations across different stages to improve timing balance.
+
+In TL-Verilog, the `@` symbol identifies the stage where an operation executes.
+
+**Example**
+
+```verilog
+@1
+    $aa_sq[31:0] = $aa * $aa;
+```
+
+Here, the squaring operation executes in stage 1.
+
+By modifying stage assignments and their dependent signals, the design can distribute computation across different pipeline stages.
+
+This makes timing adjustments easier without manually managing every intermediate register connection.
+
+
+### 7.3 High-Frequency Design Through Pipelining
+
+A complete Pythagoras calculation involves several operations:
+
+```text
+c = sqrt(a² + b²)
+```
+
+When all operations execute within one clock cycle, the circuit must complete both squaring operations, addition and square-root calculation before the next clock edge.
+
+This creates a longer combinational path and requires a larger clock period.
+
+**Pipelined Approach**
+
+The calculation is distributed across three stages:
+
+| Pipeline Stage | Operation |
+|---|---|
+| Stage 1 | Calculate `a²` and `b²` |
+| Stage 2 | Add the squared results |
+| Stage 3 | Calculate the square root |
+
+Pipeline registers hold intermediate results between these stages.
+
+**Example of Overlapping Execution**
+
+| Clock Cycle | Stage 1 | Stage 2 | Stage 3 |
+|---|---|---|---|
+| 1 | A | – | – |
+| 2 | B | A | – |
+| 3 | C | B | A |
+| 4 | D | C | B |
+
+Different transactions occupy different stages at the same time. This allows a new transaction to enter while earlier transactions continue processing.
+
+**Performance Considerations**
+
+- The slowest pipeline stage determines the clock period.
+- Throughput increases when the pipeline is filled.
+- Multiple transactions can be processed simultaneously.
+- Additional registers increase hardware area and clock power.
+- Pipeline latency may increase because the calculation spans multiple stages.
+
+Pipelining improves processing throughput by dividing computation into stages rather than executing the entire operation in one clock cycle.
+## 8. Pipeline Signals and Stage Implementation
+
+TL-Verilog uses special symbols to represent signals, pipeline stages and hierarchical structures. These notations help describe how data moves through a hardware design.
+
+### 8.1 Important TL-Verilog Notations
+
+| Notation | Purpose |
+|---|---|
+| `$signal` | Represents a pipeline signal |
+| `\|name` | Defines a pipeline scope |
+| `/name` | Represents a hierarchical scope |
+| `@n` | Specifies a pipeline stage |
+| `?$valid` | Defines a validity-based condition |
+| `*reset` | Accesses the reset interface signal |
+| `>>1$signal` | References a value from one cycle earlier |
+| `>>2$signal` | References a value from two cycles earlier |
+
+These symbols help describe pipeline connectivity, timing and signal relationships.
+
+### 8.2 Pipeline Diagram Implementation
+
+A pipeline structure is implemented using different stage declarations in Makerchip. The exercise demonstrates how signals move through multiple stages and how the NAV-TLV view represents their connections.
+
+**TL-Verilog Implementation**
+
+```verilog
+|pipeline
+    @1
+        $err1 = $bad_input + $illegal_op;
+
+    @3
+        $err2 = $over_flow + $err1;
+
+    @5
+        $err3 = $divide_by_zero + $err2;
+```
+
+**Stage Description**
+
+| Stage | Operation |
+|---|---|
+| `@1` | Combines `$bad_input` and `$illegal_op` |
+| `@2` | Intermediate pipeline stage |
+| `@3` | Adds `$over_flow` to `$err1` |
+| `@4` | Intermediate pipeline stage |
+| `@5` | Adds `$divide_by_zero` to `$err2` |
+
+**Signal Flow**
+
+- `$err1` stores the result of the first operation.
+- `$err2` combines the previous result with the overflow signal.
+- `$err3` combines the second result with the divide-by-zero signal.
+
+The NAV-TLV diagram displays the pipeline stages and the connections between signals. The waveform view helps observe the signal transitions during simulation.
+
+**Makerchip Pipeline Implementation**
+<img width="1876" height="922" alt="pipeline" src="https://github.com/user-attachments/assets/896355c1-0a84-40c3-9d2b-fd84c8dc17f5" />
+
+
+**Observation**
+
+This exercise demonstrates stage declaration, signal dependency and automatic pipeline connectivity using TL-Verilog.
+## 9. Integrating Counter and Calculator Pipeline
+
+This experiment combines the calculator and counter designs within a single TL-Verilog pipeline. It demonstrates how arithmetic operations and sequential state updates work together.
+
+### 9.1 TL-Verilog Implementation
+
+```verilog
+|calc
+    @1
+        $reset = *reset;
+
+        $val1[31:0] = $rand1[3:0];
+        $val2[31:0] = $rand2[3:0];
+        $op[1:0] = $rand3[1:0];
+
+        $sum[31:0]  = $val1 + $val2;
+        $diff[31:0] = $val1 - $val2;
+        $prod[31:0] = $val1 * $val2;
+
+        $qout[31:0] = ($val2 != 0) ?
+                      ($val1 / $val2) : 32'hDEAD_BEEF;
+
+        $out[31:0] = ($op == 2'b00) ? $sum :
+                     ($op == 2'b01) ? $diff :
+                     ($op == 2'b10) ? $prod :
+                                      $qout;
+
+        $cnt[31:0] = $reset ? 0 : (1'b1 + >>1$cnt);
+
+*passed = *cyc_cnt > 40;
+*failed = 1'b0;
+```
+
+### 9.2 Working Principle
+
+The design contains two main operations:
+
+**Calculator**
+
+- `$val1` and `$val2` receive input values.
+- `$op` selects the required arithmetic operation.
+- Addition, subtraction and multiplication are calculated.
+- Division includes a check to prevent division by zero.
+- `$out` receives the result selected by the opcode.
+
+**Counter**
+
+- `$cnt` maintains the counter value.
+- Reset initializes the counter to zero.
+- `>>1$cnt` accesses the previous cycle's counter value.
+- One is added to the previous value during each update.
+
+### 9.3 Simulation and Observation
+
+The Makerchip waveform displays the calculator inputs, opcode, arithmetic results and counter progression across clock cycles.
+
+The Diagram view represents the calculator logic and counter pipeline connections.
+
+**Makerchip Screenshot – Integrated Counter and Calculator**
+<img width="1907" height="926" alt="integrating counter and calculator pipeline" src="https://github.com/user-attachments/assets/a3cfa057-bdd1-47a8-82ae-f9efeeacb7f7" />
+**Learning Outcome:** This experiment demonstrates how arithmetic datapath operations and sequential counter logic can be combined within a single TL-Verilog design.
+## 10. Two-Cycle Calculator
+
+The calculator design is divided into two pipeline stages to distribute the operations across clock cycles.
+
+### TL-Verilog Implementation
+
+```verilog
+|calc
+    @1
+        $reset = *reset;
+
+        $val1[31:0] = $rand1[3:0];
+        $val2[31:0] = $rand2[3:0];
+        $op[1:0] = $rand3[1:0];
+
+        $sum[31:0]  = $val1 + $val2;
+        $diff[31:0] = $val1 - $val2;
+        $prod[31:0] = $val1 * $val2;
+
+        $qout[31:0] = ($val2 != 0) ?
+                      ($val1 / $val2) : 32'hDEAD_BEEF;
+
+    @2
+        $out[31:0] = ($op == 2'b00) ? $sum :
+                     ($op == 2'b01) ? $diff :
+                     ($op == 2'b10) ? $prod :
+                                      $qout;
+```
+
+### Working
+
+- **Stage 1 (`@1`):** Takes two operands and performs four arithmetic operations.
+- **Stage 2 (`@2`):** Selects the required result using the 2-bit opcode.
+- Division includes a zero-divisor check.
+- The final output is generated in the second stage.
+
+**Makerchip Simulation**
+<img width="1907" height="926" alt="integrating counter and calculator pipeline - Copy" src="https://github.com/user-attachments/assets/65e3c2b5-1476-4ef6-b750-1c9e779d06e3" />
