@@ -159,10 +159,12 @@ Makerchip is a browser-based development environment used to write, compile, sim
 
 1. Open a web browser and visit [Makerchip](https://makerchip.com/).
 2. Select the **IDE** option to launch the development environment.
-3. Open the **Tutorials** section.
-4. Select the **Validity Tutorial**.
+3. Open the **Learn** section.
+4. Select the **Examples**.
 5. Click **Load Pythagorean Example** to load a sample design.
 6. Explore the different sections of the IDE.
+<img width="1908" height="901" alt="pythagoras" src="https://github.com/user-attachments/assets/14a70344-24aa-4ad3-bab8-5c9678b4be1a" />
+<img width="1911" height="510" alt="pythagoras wavefrom" src="https://github.com/user-attachments/assets/7f7801cb-a9a7-4a8a-a784-b72819ab2871" />
 
 ### 4.2 Makerchip IDE Components
 
