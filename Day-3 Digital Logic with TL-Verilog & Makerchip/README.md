@@ -690,3 +690,193 @@ The calculator design is divided into two pipeline stages to distribute the oper
 
 **Makerchip Simulation**
 <img width="1907" height="926" alt="integrating counter and calculator pipeline - Copy" src="https://github.com/user-attachments/assets/65e3c2b5-1476-4ef6-b750-1c9e779d06e3" />
+## 11. Validity in TL-Verilog
+
+Validity indicates whether a pipeline transaction contains meaningful data. TL-Verilog uses `?$valid` to execute logic within a validity-controlled scope.
+
+**Syntax**
+
+```verilog
+?$valid
+    @1
+        // Logic for valid transactions
+```
+
+**Benefits of Validity**
+- Identifies active transactions.
+- Simplifies pipeline control.
+- Helps manage invalid data.
+- Supports power optimization techniques.
+
+### 11.1 Pythagoras Pipeline with Validity
+
+This experiment combines validity control, pipeline stages and result accumulation using the Pythagoras theorem.
+
+**Mathematical Expression**
+
+```text
+c = sqrt(a² + b²)
+```
+
+**TL-Verilog Implementation**
+
+```verilog
+$reset = *reset;
+
+|calc
+    ?$valid
+        @1
+            $aa_sq[7:0] = $aa[3:0] ** 2;
+            $bb_sq[7:0] = $bb[3:0] ** 2;
+
+        @2
+            $cc_sq[8:0] = $aa_sq + $bb_sq;
+
+        @3
+            $cc[4:0] = sqrt($cc_sq);
+
+    @4
+        $tot_dist[63:0] = $reset ? '0 :
+                          $valid ? >>1$tot_dist + $cc :
+                                   $RETAIN;
+
+m5+pythagorean_viz_and_log(1)
+```
+
+**Pipeline Stages**
+
+| Stage | Operation |
+|---|---|
+| `@1` | Calculate squares of both inputs |
+| `@2` | Add the squared values |
+| `@3` | Calculate the square root |
+| `@4` | Accumulate the calculated distance |
+
+**Working**
+
+- The validity scope controls the calculation for valid transactions.
+- Reset initializes the accumulated distance to zero.
+- Valid results are added to the previous accumulated value.
+- `$RETAIN` preserves the previous value when no valid transaction is available.
+- The visualization macro displays the calculation and its results.
+
+**Makerchip Simulation – Pythagoras with Validity**
+<img width="1905" height="922" alt="pythagoras pipeline with validity" src="https://github.com/user-attachments/assets/1809d211-341c-4838-b25a-988ff72dc7ea" />
+## 12. Two-Cycle Calculator Using Validity
+
+This experiment combines a two-stage calculator with validity-based control. It ensures that the output corresponds to a valid pipeline transaction.
+
+### TL-Verilog Implementation
+
+```verilog
+$reset = *reset;
+
+|calc
+    @1
+        $val1[31:0] = >>2$out;
+        $val2[31:0] = $rand2[3:0];
+        $op[1:0] = $rand3[1:0];
+
+        $sum[31:0]  = $val1 + $val2;
+        $diff[31:0] = $val1 - $val2;
+        $prod[31:0] = $val1 * $val2;
+
+        $qout[31:0] = ($val2 != 0) ?
+                      ($val1 / $val2) : 32'hDEAD_BEEF;
+
+        $valid = $reset ? 0 : (1'b1 + >>1$valid);
+```
+
+### Working
+
+- **Stage 1 (`@1`):** Takes operands and performs arithmetic operations.
+- **Stage 2 (`@2`):** Selects the required result using the opcode.
+- `$valid` tracks valid transactions across clock cycles.
+- Reset initializes the validity signal.
+- The waveform displays the pipeline signals and their timing.
+
+**Makerchip Simulation**
+<img width="1907" height="916" alt="two cycle calculator with validity" src="https://github.com/user-attachments/assets/747ac944-2770-4852-b747-213161a3c0e7" />
+## 13. Calculator Visualization Using VIZ
+
+Makerchip provides a VIZ tab to display simulation results in a graphical format.
+
+In this experiment, a calculator visualization displays the input values, selected operation and final output.
+
+**Observed Output**
+
+| Signal | Value |
+|---|---:|
+| val1 | 24 |
+| val2 | 4 |
+| op | 0 |
+| out | 28 |
+
+Here, opcode `0` represents addition. Therefore, the output is 24 + 4 = 28.
+
+**Observation:**
+
+The VIZ tab helps monitor signal values during simulation and makes the calculator's operation easier to understand.
+
+**Makerchip VIZ Output**
+
+<img width="1902" height="932" alt="visualization viz tab" src="https://github.com/user-attachments/assets/04e97179-ef94-48ec-acfe-d5da726cde30" />
+
+## 15. Hierarchical Design in TL-Verilog
+
+Hierarchical design organizes hardware into smaller reusable sections. TL-Verilog uses `/` to define hierarchical scopes.
+
+### 15.1 Scope Notations
+
+| Notation | Purpose |
+|---|---|
+| `|name` | Pipeline scope |
+| `/name` | Hierarchical scope |
+| `@n` | Pipeline stage |
+
+### 15.2 Distance Calculation
+
+The Pythagoras formula demonstrates hierarchical hardware replication.
+
+```text
+Distance = sqrt(x² + y²)
+```
+
+**TL-Verilog Example**
+
+```verilog
+|calc
+    /coord[1:0]
+        @1
+            $sq[9:0] = $value[3:0] ** 2;
+
+    @2
+        $cc_sq[10:0] = /coord[0]$sq + /coord[1]$sq;
+
+    @3
+        $cc[4:0] = sqrt($cc_sq);
+```
+
+Two coordinate instances perform the same squaring operation independently. Their results are added, and the square root gives the final distance.
+
+**Benefits**
+- Reuses hardware logic.
+- Reduces repeated code.
+- Makes designs easier to organize.
+- Supports scalable hardware structures.
+
+## 16. Key Takeaways
+
+Day 3 covers the following concepts:
+
+- Logic gates and Boolean operations.
+- Combinational and sequential circuits.
+- Counters, Fibonacci and calculators.
+- Pipeline stages and retiming.
+- Validity-based control.
+- Hierarchical design and replication.
+- Makerchip waveform, NAV-TLV and VIZ visualization.
+
+## 17. Conclusion
+
+Day 3 provides practical experience in digital logic design using TL-Verilog and Makerchip. The exercises explain how to build combinational and sequential circuits, organize pipeline stages, manage valid transactions and create reusable hardware structures. These concepts form a foundation for understanding RISC-V processor datapaths.
