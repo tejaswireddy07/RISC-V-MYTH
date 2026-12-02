@@ -1,3 +1,4 @@
+## Day-3 Digital Logic with TL-Verilog & Makerchip
 ## 1. Overview
 
 Day 3 focuses on digital logic design using TL-Verilog and the Makerchip platform.
